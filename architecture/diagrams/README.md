@@ -61,14 +61,14 @@ What runs on the platform, in seven areas. This one isn't a drawing because it i
 | **GitOps & delivery** | Argo CD, Gitea, Gitea Runner, Renovate |
 | **Networking & segmentation** | Cilium, Istio Ambient, MetalLB, Cloudflare Tunnel |
 | **Data persistence** | CloudNativePG, Synology CSI, MinIO, Velero |
-| **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, six exporters, Uptime Kuma, Hubble, Kiali, Dozzle, Ntfy, metrics-server, Goldilocks |
-| **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Gitleaks, Checkov, kube-bench, Polaris |
-| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 11 MCP servers, Open WebUI |
+| **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, seven exporters, VictoriaLogs, Hubble, Kiali, Ntfy, iTop, metrics-server, Goldilocks |
+| **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Dependency-Track, Gitleaks, Checkov, kube-bench, Polaris |
+| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, Open WebUI, Hermes |
 | **User apps** | Cortexa, Worth Keeping, big-ads, big-recipes, big-weather, Paperless, Karakeep, Outline, Homepage, Wallos |
 
 </div>
 
-The two tiles beside the frame matter as much as the grid. **Foundations** is what the lab grew from and still stands on: the UniFi network, the Synology, and Home Assistant, where all of this started. **Recovery** is beside the cluster on purpose. Tailscale, the backup server, transit-vault and the offsite copy are each something you need when the cluster is the thing that's broken. Tailscale gets you in ([ADR 015](../decisions/015-tailscale-remote-access/)), PBS and Backblaze get the data back ([ADR 012](../decisions/012-layered-backup-strategy/), [ADR 018](../decisions/018-offsite-backup/)), and transit-vault unseals the cluster's Vault, which can't unseal itself.
+The two tiles beside the frame matter as much as the grid. **Foundations** is what the lab grew from and still stands on: the UniFi network, the Synology, and Home Assistant, where all of this started. **Recovery** is beside the cluster on purpose. Tailscale, the backup server, transit-vault and the offsite copy are each something you need when the cluster is the thing that's broken. Tailscale gets you in ([ADR 015](../decisions/015-tailscale-remote-access/)), PBS and Backblaze get the data back ([ADR 012](../decisions/012-layered-backup-strategy/), [ADR 018](../decisions/018-offsite-backup/)), and transit-vault unseals the cluster's Vault, which can't unseal itself. UptimeRobot checks the public sites from outside the house, because nothing inside it can report that the whole house is offline.
 
 ---
 

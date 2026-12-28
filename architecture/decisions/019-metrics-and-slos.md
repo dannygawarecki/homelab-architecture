@@ -10,7 +10,7 @@ status: Accepted
 date_label: Oct 2026
 subsystem: Observability
 supersedes: ["016"]
-tldr: kube-prometheus-stack with 7-day retention, request metrics scraped from the Istio gateways and Cilium rather than instrumented into apps, Pyrra SLOs with burn-rate alerts, and every alert through one notification gateway — still no logs pipeline and no tracing.
+tldr: kube-prometheus-stack with 7-day retention, request metrics scraped from the Istio gateways and Cilium rather than instrumented into apps, Pyrra SLOs with burn-rate alerts, and every alert through one notification gateway — with no tracing, and no logs pipeline until VictoriaLogs a month later.
 outcome_stats:
   - num: "4"
     label: SLOs with burn-rate alerts
@@ -75,3 +75,5 @@ The honest summary of ADR 016 still holds — narrow tools are the right shape f
 > **Update (Nov 2026):** The parity week ran long, 25 October to 19 November, on one rule: anything Netdata caught that Alertmanager didn't was a gap to close before Netdata could go. It earned its keep. Netdata raised 14 critical alerts in that window. Two were false positives. The other twelve were real: three out-of-memory kills (cnpg-mcp twice, Grafana once) that **Prometheus fired nothing for**. kube-prometheus-stack ships no rule for a container at its memory limit, and an OOM only surfaces as a crash loop if it keeps happening. Two rules closed the gap, backtested against the same week to fire on all three. Then Netdata was retired, and the overlap ended.
 
 > **Update (Dec 2026):** Two things above have changed. There is a logs pipeline now, though not Loki: **VictoriaLogs** collects every container's log and keeps 14 days of them, so a log outlives the pod that wrote it. Tracing is still out. And the vLLM time-to-first-token target is now 95% under 10 s. Prompts had grown so long that 2.5 s measured their length, not the service.
+
+> **Update (Dec 2026, later):** The logs pipeline grew. VictoriaLogs now keeps **30 days**, takes in the Talos nodes' own logs (kernel, kubelet, etcd and iSCSI) as well as the containers', and has **ten alert rules** of its own, for failures that never show up as a metric. Dozzle and Uptime Kuma were retired: the first showed the same logs without keeping them, and the second checked what the blackbox probes already check.

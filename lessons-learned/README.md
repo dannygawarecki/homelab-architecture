@@ -85,7 +85,7 @@ Each layer can fail silently in ways that look like the next layer's problem.
 
 ## UptimeKuma Monitor Management
 
-Starting with one-resource-per-monitor in Terraform created a lot of boilerplate. Refactoring to a `for_each` pattern driven by a `locals` map reduced the file from ~150 lines to ~70 and made adding new monitors trivial.
+Starting with one-resource-per-monitor in Terraform created a lot of boilerplate. Refactoring to a `for_each` pattern driven by a `locals` map reduced the file from ~150 lines to ~70 and made adding new monitors trivial. (Uptime Kuma itself was retired in December 2026; the lesson outlived it.)
 
 **Lesson:** When you find yourself copy-pasting a Terraform resource block more than twice, stop and reach for `for_each` with a locals map. The upfront investment pays back immediately.
 
@@ -102,8 +102,10 @@ Logs, metrics and traces have been the most stop-and-start part of this platform
 - **Sep 2026: the price of a dashboard.** Netdata's Kubernetes discovery was holding a cluster-wide watch on every Secret, from every node, confirmed in the API server's audit log. It was there for dashboard-only charts that no alarm used, so it went.
 - **Oct 2026: Prometheus, back again.** This time to answer one specific question, whether services are meeting their objectives ([ADR 019](../architecture/decisions/019-metrics-and-slos/)).
 - **Nov 2026: Netdata retired.** That was only after a parity week proved Prometheus caught everything it did. It didn't, at first: Netdata caught three out-of-memory kills that Prometheus had no rule for.
+- **Nov – Dec 2026: logs, kept and then watched.** VictoriaLogs went in to answer "what did that pod say before it died?". A month later it got its own alerts, for failures only a log line shows, such as a volume that has quietly turned read-only.
+- **Dec 2026: two tools doing one job.** Uptime Kuma and Dozzle were retired. Prometheus's blackbox probes already checked the same services, and VictoriaLogs showed the same logs and kept them. The checks of the public sites moved outside the house, to UptimeRobot.
 
-There is still no logs pipeline and no tracing.
+There is still no tracing.
 
 Every restart came from a different question, and the tools that survived are the ones with a question attached. The ones I installed "to have observability" are gone. The August discovery is the part I'd tell anyone first: 2,269 alarms evaluating faithfully, and no way for any of them to reach a person.
 

@@ -39,12 +39,12 @@ areas:
       - { name: Alertmanager, adr: 19 }
       - { name: Pyrra, adr: 19 }
       - { name: Grafana }
-      - { name: Exporters ×6, note: "Proxmox, PBS, Synology SNMP, UniFi, GPU, and blackbox probes" }
-      - { name: Uptime Kuma, adr: 16 }
+      - { name: Exporters ×7, note: "Proxmox, PBS, Synology SNMP, UniFi, GPU, Plex, and the blackbox probes that check every service is up" }
+      - { name: VictoriaLogs, adr: 19, note: "Every container's log and the nodes' own, kept 30 days" }
       - { name: Hubble, adr: 16 }
       - { name: Kiali, adr: 16 }
-      - { name: Dozzle, adr: 16 }
       - { name: Ntfy }
+      - { name: iTop, note: "The service desk: alerts open tickets, and fixes become known errors" }
       - { name: metrics-server }
       - { name: Goldilocks }
 
@@ -60,6 +60,7 @@ areas:
       - { name: cert-manager }
       - { name: Falco }
       - { name: Trivy }
+      - { name: Dependency-Track }
       - { name: Gitleaks }
       - { name: Checkov }
       - { name: kube-bench }
@@ -71,8 +72,9 @@ areas:
       - { name: vLLM, adr: 14 }
       - { name: Ollama, adr: 11 }
       - { name: NVIDIA device plugin, adr: 11 }
-      - { name: MCP servers ×11, adr: 13 }
+      - { name: MCP servers ×12, adr: 13 }
       - { name: Open WebUI }
+      - { name: Hermes, note: "Looks into alerts, with read-only tools" }
 
   - name: User apps
     blurb: What all of the above is for.
@@ -102,6 +104,7 @@ beside:
       - { name: Proxmox Backup Server, adr: 12 }
       - { name: transit-vault, note: "LXC on pve-1 that auto-unseals the cluster's Vault" }
       - { name: Backblaze B2, adr: 18 }
+      - { name: UptimeRobot, note: "Checks the public sites from outside the house" }
 
   - name: Foundations
     blurb: Where the lab started, and what it still stands on.

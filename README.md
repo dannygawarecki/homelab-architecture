@@ -12,14 +12,14 @@ This started in 2024 with a desire to play with Home Assistant and ESP32s and le
 
 I didn't set out to build a platform. I set out to learn, and the learning has kept pulling me deeper. I've rebuilt my Kubernetes cluster from scratch three times. I've lost data once. I've won some hard fights with GPU passthrough, zero-trust networking and full GitOps. I lost a few small ones and one that I really wanted, GPU passthrough into k0s containers. I self-host not because there aren't better alternatives, but because you don't really understand a system until you've built it, broken it, and fixed it yourself.
 
-This lab is by no means perfect or complete. I get about 80% of the way through each mini-project before something new and interesting pulls me sideways. There is still so much I want to do: more local LLM & AI agent work (including resurrecting the archived agent-runtime experiments) and more automation with n8n. The goalposts move every time I find something new. That's the point.
+This lab is by no means perfect or complete. I get about 80% of the way through each mini-project before something new and interesting pulls me sideways. There is still so much I want to do: more local LLM & AI agent work and more automation, starting with Hermes, the agent runtime I shelved once and have brought back. The goalposts move every time I find something new. That's the point.
 
 This repo is the **narrative and architecture layer**. Actual configs live in the repos below.
 
 | Repo | Purpose |
 |---|---|
 | home-lab-talos | Talos Linux machine configs and cluster bootstrap |
-| home-lab-terraform | Proxmox VMs, Vault, Authentik, Gitea, MinIO, UptimeKuma |
+| home-lab-terraform | Proxmox VMs, Vault, Authentik, Gitea, MinIO, Cloudflare, UptimeRobot |
 | home-lab-argocd | All Kubernetes workloads via GitOps |
 | home-lab-credentials | Nightly, scoped rotation of database passwords and service tokens |
 
@@ -51,12 +51,12 @@ The high-level capabilities of the platform. The [site](https://lab.gawarecki.us
 | **GitOps & delivery** | Argo CD, Gitea, Gitea Runner, Renovate |
 | **Networking & segmentation** | Cilium, Istio Ambient, MetalLB, Cloudflare Tunnel |
 | **Data persistence** | CloudNativePG, Synology CSI, MinIO, Velero |
-| **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, six exporters, Uptime Kuma, Hubble, Kiali, Dozzle, Ntfy, metrics-server, Goldilocks |
-| **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Gitleaks, Checkov, kube-bench, Polaris |
-| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 11 MCP servers, Open WebUI |
+| **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, seven exporters, VictoriaLogs, Hubble, Kiali, Ntfy, iTop, metrics-server, Goldilocks |
+| **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Dependency-Track, Gitleaks, Checkov, kube-bench, Polaris |
+| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, Open WebUI, Hermes |
 | **User apps** | Cortexa, Worth Keeping, big-ads, big-recipes, big-weather, Paperless, Karakeep, Outline, Homepage, Wallos |
 
-Beside the cluster, for recovery and on purpose: Tailscale, Proxmox Backup Server, transit-vault, and an offsite copy on Backblaze B2. And the foundations it grew from: UniFi, the Synology NAS, and Home Assistant.
+Beside the cluster, for recovery and on purpose: Tailscale, Proxmox Backup Server, transit-vault, an offsite copy on Backblaze B2, and UptimeRobot checking the public sites from outside. And the foundations it grew from: UniFi, the Synology NAS, and Home Assistant.
 
 ---
 

@@ -122,7 +122,7 @@ The pod still does all the work — scraping, building, publishing — but it's 
 
 > Nothing public reaches the home lab once the hostname moves; the cluster only ever connects OUT, to R2's S3 API.
 
-The publisher's token can read and write objects in that one bucket and nothing else in the account, and rotates every 90 days. Egress to R2 is pinned to my account's endpoint rather than the `*.r2.cloudflarestorage.com` wildcard, because any Cloudflare customer can stand up a bucket behind that name. Uptime Kuma watches both the private status endpoint and the public copy.
+The publisher's token can read and write objects in that one bucket and nothing else in the account, and rotates every 90 days. Egress to R2 is pinned to my account's endpoint rather than the `*.r2.cloudflarestorage.com` wildcard, because any Cloudflare customer can stand up a bucket behind that name. Prometheus's blackbox probes watch the private status endpoint from inside, and UptimeRobot watches the public copy from outside the house.
 
 **Version 0.1.108, with more than 100 CI-driven releases.** It refreshes at 02:00 and 13:00 local time. Renovate keeps base images current, and every build upgrades the Debian base so a fix that's out doesn't wait for a new image tag.
 
