@@ -75,3 +75,5 @@ Sixteen applications now sit behind Authentik: nine OIDC clients and seven behin
 The more durable result is the audit itself. Six of these seven had no authentication at all, on a platform whose documentation, dashboards, and monitors all reported that identity was solved. Nothing was broken; everything was green. **That story is written up separately: [Everything Was Green](../../../writing/everything-was-green/).**
 
 > **Update (Nov 2026):** Netdata, one of the seven gated here, was retired on 19 November when Prometheus took over its alerting ([ADR 019](../019-metrics-and-slos/)). It no longer sits behind this gate, which now covers six.
+
+> **Update (Dec 2026):** Dozzle was retired as well, so five of the original seven remain. Four have joined them: Grafana, Pyrra, changedetection and the VictoriaLogs UI. That's nine behind the outpost, each one a map entry, and still no new credentials.

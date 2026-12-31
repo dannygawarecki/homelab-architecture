@@ -58,47 +58,52 @@ What runs on the platform, in seven areas. This one isn't a drawing because it i
 
 | Area | Components |
 |---|---|
-| **GitOps & delivery** | Argo CD, Gitea, Gitea Runner, Renovate |
+| **GitOps & delivery** | Argo CD, Gitea, Gitea Runner, Renovate, Zot |
 | **Networking & segmentation** | Cilium, Istio Ambient, MetalLB, Cloudflare Tunnel |
 | **Data persistence** | CloudNativePG, Synology CSI, MinIO, Velero |
 | **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, seven exporters, VictoriaLogs, Hubble, Kiali, Ntfy, iTop, metrics-server, Goldilocks |
 | **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Grype, Gitleaks, kube-bench |
-| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, Open WebUI, Hermes |
+| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, agentgateway, Open WebUI, Hermes |
 | **User apps** | Cortexa, Worth Keeping, big-ads, big-recipes, big-weather, Paperless, Karakeep, Outline, Homepage, Wallos |
 
 </div>
 
-The two tiles beside the frame matter as much as the grid. **Foundations** is what the lab grew from and still stands on: the UniFi network, the Synology, and Home Assistant, where all of this started. **Recovery** is beside the cluster on purpose. Tailscale, the backup server, transit-vault and the offsite copy are each something you need when the cluster is the thing that's broken. Tailscale gets you in ([ADR 015](../decisions/015-tailscale-remote-access/)), PBS and Backblaze get the data back ([ADR 012](../decisions/012-layered-backup-strategy/), [ADR 018](../decisions/018-offsite-backup/)), and transit-vault unseals the cluster's Vault, which can't unseal itself. UptimeRobot checks the public sites from outside the house, because nothing inside it can report that the whole house is offline.
+The two tiles beside the frame matter as much as the grid. **Foundations** is what the lab grew from and still stands on: the UniFi network, the Synology, and Home Assistant, where all of this started. **Recovery** is beside the cluster on purpose. Tailscale, the backup server, transit-vault and the offsite copy are each something you need when the cluster is the thing that's broken. Tailscale gets you in ([ADR 015](../decisions/015-tailscale-remote-access/)), PBS and Backblaze get the data back ([ADR 012](../decisions/012-layered-backup-strategy/), [ADR 018](../decisions/018-offsite-backup/)), and transit-vault unseals the cluster's Vault, which can't unseal itself. UptimeRobot checks the public sites from outside the house, because nothing inside it can report that the whole house is offline, and Healthchecks.io raises the alarm when the cluster's own alerting stops checking in.
 
 ---
 
 ## GitOps Delivery Flow
 
-[![GitOps Delivery Flow](../../images/gitops-delivery-flow-v2.png)](../../images/gitops-delivery-flow-v2.png)
+[![GitOps Delivery Flow](../../images/gitops-delivery-flow-v3.png)](../../images/gitops-delivery-flow-v3.png)
 
-How a change actually reaches production. The distinctive part is the **two-repository handoff**: CI doesn't deploy anything. It builds an image, pushes it to the in-cluster registry, then **clones the GitOps repo and patches the image tag** in the deployment manifest. ArgoCD notices the manifest change and reconciles. Nothing is ever applied directly to the cluster.
+How a change actually reaches production. The distinctive part is the **two-repository handoff**: CI doesn't deploy anything. It builds an image, signs it and pushes it to the in-cluster registry, and that's where its permissions end. **Renovate notices the new version and opens a pull request** that changes the image tag in the GitOps repo; it merges once the checks pass, and ArgoCD reconciles. Nothing is ever applied directly to the cluster.
 
-Every app repo runs the same pipeline, pulled from one shared **ci-actions** repo rather than copied into each. The green boxes are where something can say no:
+Until 22 December 2026 the pipeline patched the tag itself. It lost that permission because it meant any build could change what the cluster runs ([ADR 022](../decisions/022-ephemeral-ci-and-identity/)).
+
+Every app repo runs the same pipeline, pulled from one shared **ci-actions** repo rather than copied into each, and every job runs in a pod of its own that is deleted afterwards. The green boxes are where something can say no:
 
 - **Gitleaks** stops a commit with a secret in it.
+- **Health check** starts the new image, for the apps that define one, and stops the release if it doesn't answer.
 - **Trivy** scans the image before it's pushed. A failed scan means no push.
-- **Sign & SBOM** signs every in-house image and attaches its bill of materials.
+- **Sign & SBOM** signs every in-house image with that image's own key and attaches its bill of materials.
+- **Vault** holds those keys. It signs only for a job that proves which repository, branch and workflow it is, with a login that lasts minutes.
+- **PR checks** render and validate the change to the GitOps repo, and nothing merges until they pass.
 - **Kyverno** checks that signature at admission and refuses any private image that lacks it ([ADR 020](../decisions/020-signed-images-runtime-enforcement/)).
 
 So a local image that didn't come through this pipeline can't run, even if someone gets it into the registry.
 
 Note where the boundary sits: the Git server, the runner, and the container registry all live **inside the cluster they deploy to**. That circularity is deliberate and its recovery implications are covered in [ADR 002](../decisions/002-self-hosted-gitea-ci/). Renovate feeds the same loop from three directions: dependency bumps to app repos, workflow bumps to ci-actions, and image bumps straight to the GitOps repo. A base-image bump travels the identical path as a hand-written commit.
 
-[big-ads](../../projects/big-ads/) has shipped more than 100 releases through this pipeline with no manual steps.
+[big-ads](../../projects/big-ads/) has shipped more than 150 releases through this pipeline with no manual steps.
 
 ---
 
 ## GPU Inference Stack
 
-[![GPU Inference Stack](../../images/gpu-inference-stack-v2.png)](../../images/gpu-inference-stack-v2.png)
+[![GPU Inference Stack](../../images/gpu-inference-stack-v3.png)](../../images/gpu-inference-stack-v3.png)
 
-The layered chain behind local inference, and the reason it took real work to get right: **every boundary in this diagram is a layer that can fail silently and look like the next layer's problem.** PCIe passthrough with correct IOMMU grouping at the Proxmox layer, NVIDIA kernel extensions baked into a custom Talos image, the device plugin advertising `nvidia.com/gpu` to the scheduler, and finally CUDA inside the container. The `dedicated=ai:NoSchedule` taint keeps everything else off the node.
+The layered chain behind local inference, and the reason it took real work to get right: **every boundary in this diagram is a layer that can fail silently and look like the next layer's problem.** PCIe passthrough with correct IOMMU grouping at the Proxmox layer, NVIDIA kernel extensions baked into a custom Talos image, the device plugin advertising `nvidia.com/gpu` to the scheduler, and finally CUDA inside the container. The `dedicated=ai:NoSchedule` taint keeps the node for work that explicitly asks for it. Besides inference, that's the image scanner and one replica of Vault, which uses the node as a spare place to run.
 
 Both RTX 3060s are driven as one pool: vLLM runs **tensor-parallel across the pair** and claims both GPUs, which is what makes a quantized 35B mixture-of-experts model fit at all. Ollama stays on the node but runs on CPU, serving only embeddings. The two runtimes divide the work rather than share the silicon ([ADR 014](../decisions/014-vllm-inference/)).
 
-Nothing a person talks to runs on the GPU node. Open WebUI and [Cortexa](../../projects/cortexa/) sit on the general workers. Chat goes from Open WebUI to Cortexa, which calls vLLM's OpenAI-compatible API for generation and Ollama for embeddings.
+Nothing a person talks to runs on the GPU node. Open WebUI and [Cortexa](../../projects/cortexa/) sit on the general workers. Chat goes from Open WebUI to Cortexa, which calls vLLM's OpenAI-compatible API for generation and Ollama for embeddings. Hermes, Paperless, Karakeep and Worth Keeping call vLLM directly, and Paperless and Karakeep use Ollama for embeddings too.

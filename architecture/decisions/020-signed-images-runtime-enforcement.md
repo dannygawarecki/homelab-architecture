@@ -4,20 +4,20 @@ eyebrow: Architecture Decision Record
 description: A purple-team exercise showed where detection stopped helping. The answer was two controls that say no instead of reporting afterwards — one at admission, one in the kernel.
 permalink: /architecture/decisions/020-signed-images-runtime-enforcement/
 card_title: "Signed images, and exec allow-lists in the kernel"
-card_blurb: "A purple-team exercise showed where detection stopped helping. Kyverno now rejects unsigned in-house images, and Tetragon kills unexpected processes in nine workloads — rolled out log-only first."
+card_blurb: "A purple-team exercise showed where detection stopped helping. Kyverno now rejects unsigned in-house images, and Tetragon kills unexpected processes in fourteen workloads — rolled out log-only first."
 layout: adr
 status: Accepted
 date_label: Oct 2026
 subsystem: Security · Supply chain
 builds_on: ["002", "013"]
-tldr: Every in-house image is built by one shared pipeline that signs it and attaches an SBOM; Kyverno refuses unsigned ones at admission; Tetragon enforces per-workload exec allow-lists with SIGKILL — accepting a fail-open admission webhook, a self-managed signing key, and allow-lists that need a week of watching before they can enforce.
+tldr: Every in-house image is built by one shared pipeline that signs it and attaches an SBOM; Kyverno refuses unsigned ones at admission; Tetragon enforces per-workload exec allow-lists with SIGKILL — accepting signing keys I manage myself, a check that covers only the images I build, and allow-lists that need a week of watching before they can enforce.
 outcome_stats:
   - num: "1"
     label: Shared pipeline for every repo
-  - num: "9"
+  - num: "14"
     label: Workloads on SIGKILL enforcement
-  - num: "23"
-    label: Namespaces with "never here" rules
+  - num: "17"
+    label: Namespaces that kill download tools
 ---
 
 ## Context
@@ -73,3 +73,14 @@ There was a second, more mundane problem. Every app repo carried its own copy of
 Since 8 October, an unsigned in-house image can't run on the cluster. Since 25 October, nine workloads — three MCP servers, Authentik's server and worker, Vault's injector, Cortexa, Worth Keeping, and big-recipes' public service — have a process allow-list the kernel enforces, and twenty-three namespaces report the tools that have no business being in them.
 
 The exercise that started this is the part I'd keep. Running the attack myself found two broken alerts in an afternoon — alerts I'd have sworn worked. The purple-team range was torn down the same day; the habit of testing detection by triggering it wasn't.
+
+> **Update (Dec 2026):** Most of the tradeoffs above have been worked off.
+>
+> - **It fails closed now.** The signature check moved to Kyverno's newer policy type, which refuses an in-house image when the check can't run. Kyverno runs three replicas so that rarely matters, and the rule covers only my own images, so the cluster can still repair itself.
+> - **It's tested every hour.** A scheduled job tries to run an unsigned image and alerts if it's admitted. That's the lesson of [the control that failed open](../../../lessons-learned/#the-control-that-failed-open), turned into a check.
+> - **One key per image.** The shared signing key is deleted. Each of the 14 images has its own, held inside Vault. A build signs in with a short-lived identity and can use only the key of the image it's building ([ADR 022](../022-ephemeral-ci-and-identity/)), so a compromised pipeline can no longer sign anything it likes.
+> - **Every repository signs.** The opt-in is gone.
+> - **Upstream images get two rules of their own.** An image with no version, or from a registry that isn't on the list, is refused.
+> - **"Never here" now means it.** Download tools, remote shells, package managers and compilers are killed in 17 application namespaces rather than reported, and 14 workloads enforce their allow-list, nine of the MCP servers among them.
+>
+> What hasn't changed: upstream images aren't signature-checked at admission, the SBOM rule is still in audit, and a container's own first process is still out of Tetragon's sight.

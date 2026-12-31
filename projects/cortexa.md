@@ -7,7 +7,7 @@ permalink: /projects/cortexa/
 
 <p class="pills-row">
   <span class="status status-wip">Deployed in the lab · single user, in active development</span>
-  <span class="pill">v0.1.31</span>
+  <span class="pill">v0.1.50</span>
   <span class="pill">Source available on request</span>
 </p>
 
@@ -98,11 +98,11 @@ The harness found real defects, and also wrong checks. A phrase list missed "I c
 
 ## Engineering
 
-- **Python**, about 16,800 lines across 80 source files. Two base dependencies: **Pydantic** and **PyYAML**. No agent framework.
-- **431 tests**, behaviour and integration tiers, plus a scenario harness that runs at concurrency 8 (548 s for the full set).
+- **Python**, about 17,000 lines across 82 source files. Two base dependencies: **Pydantic** and **PyYAML**. No agent framework.
+- **445 tests**, behaviour and integration tiers, plus a scenario harness that runs at concurrency 8 (548 s for the full set).
 - **34 ADRs**, written as decisions were made. ADRs 0023–0032 define the product; the earlier ones that describe the retired loop say so at the top.
 - **PostgreSQL with pgvector**, in the cluster. Tables are created on first use; the classic migrations went with the classic loop.
-- **CI on the platform pipeline**: secret scan, tests, build, image checks, vulnerability scan, **cosign signature and SBOM** ([ADR 020](../../architecture/decisions/020-signed-images-runtime-enforcement/)), and a tag bump that Argo CD deploys. Twenty releases since 2 October.
+- **CI on the platform pipeline**: secret scan, tests, build, image checks, vulnerability scan, **cosign signature and SBOM** ([ADR 020](../../architecture/decisions/020-signed-images-runtime-enforcement/)), and a pull request that changes the version, which Argo CD deploys. The image is built on a hardened Python base with no shell in it.
 - **Runtime-contained**: Cortexa's pod has a Tetragon exec allow-list enforced with SIGKILL, and its service account may reach only the Kubernetes and Talos MCP servers.
 
 ### Honest caveats
@@ -118,7 +118,7 @@ The harness found real defects, and also wrong checks. A phrase list missed "I c
 
 Cortexa is the platform's heaviest AI consumer, and the dependency runs both ways.
 
-**The model was chosen by a bake-off on Cortexa's own checks.** Qwen3.6-35B-A3B beat the coder model it replaced 75 to 74 out of 75, kept decoding speed flat out to 58,000 tokens of context, and holds twice the KV cache — at a cost of about half a second more to the first token. A Gemma 4 candidate couldn't run at all on two 12 GB cards. That bake-off is why vLLM now serves a 128k window.
+**The model was chosen by a bake-off on Cortexa's own checks.** Qwen3.6-35B-A3B beat the coder model it replaced 75 to 74 out of 75, kept decoding speed flat out to 58,000 tokens of context, and holds twice the KV cache — at a cost of about half a second more to the first token. A Gemma 4 candidate couldn't run at all on two 12 GB cards. That bake-off took vLLM to a 128k window; it's 96k since December, when image input was turned on.
 
 **Before vLLM, it produced the platform's sharpest hardware finding** — a model that doesn't fully fit in VRAM is unusable, and Mixture-of-Experts is the worst case, because the router hits CPU-resident experts on most tokens. Single-stream Ollama, 2× RTX 3060:
 

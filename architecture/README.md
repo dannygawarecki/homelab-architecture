@@ -39,3 +39,4 @@ The records are ordered as the platform came together — foundational choices f
 | [019](./decisions/019-metrics-and-slos/) | Prometheus goes back in, for SLOs | Oct 2026 |
 | [020](./decisions/020-signed-images-runtime-enforcement/) | Signed images at admission, exec allow-lists in the kernel | Oct 2026 |
 | [021](./decisions/021-credential-rotation/) | Credentials rotate on a clock | Sep 2026 |
+| [022](./decisions/022-ephemeral-ci-and-identity/) | A fresh pod and a short-lived identity for every CI job | Dec 2026 |

@@ -13,8 +13,9 @@ areas:
     items:
       - { name: Argo CD, adr: 1 }
       - { name: Gitea, adr: 2 }
-      - { name: Gitea Runner, adr: 2 }
-      - { name: Renovate }
+      - { name: Gitea Runner, adr: 22, note: "A fresh pod for every job" }
+      - { name: Renovate, note: "Opens the deploy pull request for every image, mine included" }
+      - { name: Zot, adr: 22, note: "A read-only cache of public images, for CI" }
 
   - name: Networking & segmentation
     blurb: Nothing talks unless policy says so.
@@ -71,6 +72,7 @@ areas:
       - { name: Ollama, adr: 11 }
       - { name: NVIDIA device plugin, adr: 11 }
       - { name: MCP servers ×12, adr: 13 }
+      - { name: agentgateway, adr: 13, note: "Decides which tools each caller may use, and logs every call" }
       - { name: Open WebUI }
       - { name: Hermes, note: "Looks into alerts, with read-only tools" }
 
@@ -103,6 +105,7 @@ beside:
       - { name: transit-vault, note: "LXC on pve-1 that auto-unseals the cluster's Vault" }
       - { name: Backblaze B2, adr: 18 }
       - { name: UptimeRobot, note: "Checks the public sites from outside the house" }
+      - { name: Healthchecks.io, note: "Notices when the cluster's own alerting goes quiet" }
 
   - name: Foundations
     blurb: Where the lab started, and what it still stands on.

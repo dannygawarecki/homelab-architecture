@@ -67,3 +67,7 @@ Built over 2026-09-12/13; steady state about 6.5 GB against the 10 GB free tier,
 The drill's most useful result was a mistake it caught. The Backblaze read key came from a Kubernetes secret in the cluster, because the local Vault token had expired and that path was open — which means a rehearsal of recovering without the platform reached into the platform for its first step. In the real event the key comes from the Backblaze console under account credentials held outside everything described here. The procedure now says so explicitly.
 
 Undrilled, and named rather than implied: a Vault raft snapshot restore into a new Vault, a Velero restore from this location, and a full-size database. The drill log in `docs/OFFSITE-BACKUP.md` is where that list shortens.
+
+> **Update (Dec 2026):** The undrilled list above is empty: a large database, a Vault snapshot and a whole application have each been restored from this bucket ([the results](../012-layered-backup-strategy/#outcome)).
+>
+> Two things about *what* leaves the house changed after a security review. Velero's offsite backup now has a password of its own and **leaves Kubernetes Secrets out**, because they come back from Vault anyway and had no reason to be there. And the Terraform state, which holds generated passwords in cleartext, is **encrypted before it's uploaded**. The older copies of both were deleted for good, hidden versions included.

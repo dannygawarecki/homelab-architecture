@@ -9,14 +9,14 @@ layout: adr
 status: Accepted
 date_label: Built up over 2025–2026
 subsystem: Data · Backup
-tldr: Backups are five layers that fail differently, plus monitoring of the backups themselves — though three on-site layers share MinIO on the NAS, which failed together in August 2026, and no full end-to-end restore drill has happened.
+tldr: Backups are five layers that fail differently, plus monitoring of the backups themselves — though three on-site layers share MinIO on the NAS, which failed together in August 2026. The offsite copy has now been restored from in every form it holds, and a full rebuild from nothing still has not been rehearsed.
 outcome_stats:
   - num: "5"
     label: Recovery layers
   - num: "26h"
     label: Staleness alert threshold
-  - num: "1 of 5"
-    label: Paths drilled deliberately
+  - num: "5"
+    label: Restore drills passed
 ---
 
 ## Context
@@ -59,3 +59,14 @@ Honest status on drills: most layers have been exercised only in pieces, and mos
 It also found something no green result would have: the Backblaze read key came from the cluster, because the local Vault token had expired and the key is synced into a Kubernetes secret. In the disaster this layer exists for, that shortcut is not available — the key comes from the Backblaze console, using account credentials stored with the Vault recovery keys. The runbook now says so.
 
 The gap I'll still name plainly: a full, coordinated restore drill — fresh cluster, every layer, in order — has not happened. A Vault raft snapshot restore, a Velero restore from the Backblaze location, and a full-size database are all undrilled. That's the honest difference between "I have backups" and "I have a tested recovery," and one of five paths does not close it.
+
+> **Update (Dec 2026):** The three gaps named above are closed. Everything below came from Backblaze, not from the on-site copies:
+>
+> | Drill | Result |
+> |---|---|
+> | Cortexa, the largest database dump (22 Dec) | 4,922 documents and 41,744 embedded chunks, identical to live |
+> | iTop, on MariaDB rather than Postgres (31 Dec) | 307 tables; the 44 that differed are the ones it writes to every hour |
+> | Vault raft snapshot, into an empty Vault (31 Dec) | Unsealed itself; every secret at the same version as live |
+> | One whole app from the Velero backup, beside the live one (31 Dec) | Started and served its login page; every table and file identical |
+>
+> That makes five with September's. What's still undrilled is the case where nothing is left: a new cluster, every layer, in order, starting with the small Vault that unseals the other one.

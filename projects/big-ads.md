@@ -18,7 +18,7 @@ The name means making store ads *physically big*. It has nothing to do with adve
 
 big-ads exists because grocery store websites are effectively unusable for someone with severe visual impairment. Weekly flyers are rendered into `<canvas>` elements inside nested cross-origin iframes, gated behind store-locator forms and cookie modals, with controls too small to hit and layouts that collapse under screen magnification. Every one of those is a deliberate product decision by the retailer, and collectively they lock out the people most likely to be price-sensitive about groceries.
 
-So the system scrapes four regional chains on a schedule, normalizes their flyers into high-resolution page images, and serves them through an interface built for exactly one person.
+So the system collects the flyers of four regional chains, three of them on a schedule, normalizes them into high-resolution page images, and serves them through an interface built for exactly one person.
 
 The success criteria in the spec end with the real one:
 
@@ -39,7 +39,7 @@ The spec's **non-goals** section is the part I'd point at. No accounts. No searc
 
 > The system prioritizes reliability and simplicity over features and aesthetics.
 
-The interface is four giant stacked store buttons, then a fit-to-width flyer page with HOME / PREVIOUS / NEXT. That was the entire product surface at launch, and it's still the spine. Added since: ZOOM (1×/2×/3× with drag-to-pan), a DARK SCREEN high-contrast toggle, RELOAD, a page-progress bar, a "MAY BE OUT OF DATE" tag when a flyer is stale, and a NEXT STORE offer at the end of each flyer. Every page has its own URL, so a reload or a bookmark returns to the same page.
+The interface is four giant stacked store buttons, then a fit-to-width flyer page with HOME / PREVIOUS / NEXT. That was the entire product surface at launch, and it's still the spine. Added since: ZOOM (1×/2×/3× with drag-to-pan), a DARK SCREEN high-contrast toggle, RELOAD, a page-progress bar, the dates each ad is valid, a "MAY BE OUT OF DATE" tag when a flyer is stale, and a NEXT STORE offer at the end of each flyer. Every page has its own URL, so a reload or a bookmark returns to the same page.
 
 The look was redesigned in October 2026 from Google Stitch mockups, then held to these rules by hand. In November it became the template for the other two tools: one shared stylesheet, the same file in all three repositories, with a self-hosted low-vision font (Atkinson Hyperlegible Next), the same yellow key badges, and the same keys (**T** for the light or dark screen, **Esc** to back out).
 
@@ -51,13 +51,13 @@ The requirements are measurable rather than aspirational:
 
 Every interactive control has a single-letter hotkey — and the letter is **printed visibly on the button**. Hidden keyboard shortcuts are useless to a user who can't be expected to memorize them.
 
-The frontend is **about 1,800 lines of vanilla HTML, CSS, and JavaScript with no dependencies and no build step.** It launched at 347; the growth is the features above and the shared house style, not a framework. That's not minimalism for its own sake. A build pipeline is a thing that can break between me and someone who depends on this working every week.
+The frontend is **about 1,600 lines of vanilla HTML, CSS, and JavaScript with no dependencies and no build step.** It launched at 347; the growth is the features above and the shared house style, not a framework. That's not minimalism for its own sake. A build pipeline is a thing that can break between me and someone who depends on this working every week.
 
 ---
 
 ## The hard part: four stores, each hostile in its own way
 
-Each retailer publishes flyers in a way that resists automation differently, so each needed its own approach behind a shared `fetch_latest() -> FlyerPackage` interface. The adapters have changed more than the interface has: two of the four stores have moved platforms since launch.
+Each retailer publishes flyers in a way that resists automation differently, so each needed its own approach behind a shared `fetch_latest() -> FlyerPackage` interface. The adapters have changed more than the interface has: three of the four stores have changed how they publish since launch.
 
 ### Flipp (formerly ALDI and IGA) — a three-tier fallback chain, and then the stores left
 
@@ -77,15 +77,17 @@ What it couldn't survive was the retailers leaving the vendor. **ALDI moved off 
 
 There is no public API mapping an address to a store. So it downloads Kroger's **public store-locator sitemap** and token-scores store URLs against the address, then pulls pages from an undocumented internal circular endpoint, filtering for the weekly print ad.
 
-### Save-A-Lot — recovering server state from the HTML
+### Save-A-Lot — the one I stopped scraping
 
-Flyer data is embedded in a server-rendered Remix context blob (`window.__remixContext`), so it's parsed back out of the page, with a sitemap-plus-API fallback to turn a slug URL into a numeric store ID.
+This used to be the tidiest of the four: the flyer data sat in the page's server-rendered state, so it could be parsed straight back out. In November 2026 the store put its site behind a bot check and its flyer data behind a login.
+
+So nothing scrapes it now. A small browser extension waits until I'm looking at the weekly ad myself, then sends those pages to big-ads. It can reach only the sites it needs, and an ad that was already sent is skipped. It costs me one page visit a week, and an alert if I forget for eight days.
 
 ---
 
 ## Making it reliable
 
-Scraping four hostile sites on a schedule fails constantly. The engineering is mostly about failing safely.
+Scraping hostile sites on a schedule fails constantly. The engineering is mostly about failing safely.
 
 **Per-store failure isolation.** The orchestrator wraps each store in its own timeout and catches its own failures. Aldi breaking doesn't stop Kroger from refreshing.
 
@@ -107,10 +109,10 @@ The application is fully GitOps-delivered with no manual steps — the whole pat
 
 1. Push to **Gitea**, self-hosted in the cluster. Pull requests are built and scanned before they can merge.
 2. **Gitea Actions** — through the platform's shared CI workflows — tests, secret-scans, bumps the version, builds, scans and **signs** the image, and pushes it to the private in-cluster registry. The cluster refuses to run an unsigned one ([ADR 020](../../architecture/decisions/020-signed-images-runtime-enforcement/)).
-3. The pipeline then **clones the GitOps repo and patches the image tag** in the deployment manifest.
+3. **Renovate** notices the new version and opens a pull request that changes the image tag in the GitOps repo. It merges itself once the checks pass.
 4. **ArgoCD** reconciles and rolls it out.
 
-The CI runner is executing *inside the cluster it deploys to*, cloning over in-cluster service DNS. Separately, editing `stores.yaml` in the app repo automatically regenerates the corresponding Kubernetes ConfigMap in the GitOps repo — config-as-code across two repositories.
+Every CI job runs *inside the cluster it deploys to*, in a pod of its own that's deleted afterwards. Until December the pipeline wrote to the GitOps repo itself. It can't any more: a build may publish an image, and that's all ([ADR 022](../../architecture/decisions/022-ephemeral-ci-and-identity/)).
 
 ### Nothing public reaches the lab
 
@@ -124,7 +126,7 @@ The pod still does all the work — scraping, building, publishing — but it's 
 
 The publisher's token can read and write objects in that one bucket and nothing else in the account, and rotates every 90 days. Egress to R2 is pinned to my account's endpoint rather than the `*.r2.cloudflarestorage.com` wildcard, because any Cloudflare customer can stand up a bucket behind that name. Prometheus's blackbox probes watch the private status endpoint from inside, and UptimeRobot watches the public copy from outside the house.
 
-**Version 0.1.108, with more than 100 CI-driven releases.** It refreshes at 02:00 and 13:00 local time. Renovate keeps base images current, and every build upgrades the Debian base so a fix that's out doesn't wait for a new image tag.
+**Version 0.1.159, with more than 150 CI-driven releases.** It refreshes at 02:00 and 13:00 local time. The image is built on Wolfi, a small distribution made for containers, and rebuilt every week so a fix that's out doesn't wait for me; the rebuild is published only if a package changed.
 
 ---
 
@@ -135,8 +137,8 @@ The publisher's token can read and write objects in that one bucket and nothing 
   <li>Pydantic v2</li><li>boto3</li><li>Vanilla JS</li><li>Kubernetes</li><li>ArgoCD</li><li>Gitea Actions</li><li>Cloudflare R2</li>
 </ul>
 
-- ~3,300 LOC of application and capture code, ~1,800 LOC frontend, ~1,800 LOC tests
-- **84 tests** across 15 files — adapter selection, PDF merge, scheduler time math and crash recovery, storage round-trips, static-site build and publish order, retry backoff, and offline tests of each store's parsing logic
+- ~2,900 LOC of application and capture code, ~1,600 LOC frontend, ~2,100 LOC tests, and a small upload extension
+- **95 tests** across 15 files — adapter selection, PDF merge, scheduler time math and crash recovery, storage round-trips, static-site build and publish order, retry backoff, and offline tests of each store's parsing logic
 - The FastAPI app no longer serves the public. It runs the scheduler, builds and publishes the site, serves a private preview, and exposes `/health`, `/ready`, a `/api/status` that returns 503 when any store goes stale, and a token-gated manual refresh that's off unless a token is configured
 - **No LLM anywhere in it.** It's a deterministic imaging pipeline, and it should stay one.
 

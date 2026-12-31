@@ -26,8 +26,8 @@ description: A production-grade Kubernetes platform built at home — Talos, ful
   <div class="stats">
     <div class="stat"><span class="num">7</span><span class="lbl">Talos K8s nodes</span></div>
     <div class="stat"><span class="num">4</span><span class="lbl">Proxmox hosts</span></div>
-    <div class="stat"><span class="num">99</span><span class="lbl">ArgoCD applications</span></div>
-    <div class="stat"><span class="num">56</span><span class="lbl">Monitored endpoints</span></div>
+    <div class="stat"><span class="num">101</span><span class="lbl">ArgoCD applications</span></div>
+    <div class="stat"><span class="num">57</span><span class="lbl">Monitored endpoints</span></div>
     <div class="stat"><span class="num">6</span><span class="lbl">Network trust zones</span></div>
     <div class="stat"><span class="num">100%</span><span class="lbl">GitOps delivered</span></div>
   </div>
@@ -44,11 +44,11 @@ description: A production-grade Kubernetes platform built at home — Talos, ful
     <p class="eyebrow" style="margin-top: 2rem;">Built and running</p>
     <div class="cards">
       <a class="card" href="{{ '/architecture/' | relative_url }}">
-        <span class="card-tag">Platform · 21 ADRs · 99 apps</span>
+        <span class="card-tag">Platform · 22 ADRs · 101 apps</span>
         <h3>The homelab platform</h3>
         <p>A production-grade Kubernetes platform on Talos and Proxmox — full GitOps,
         zero-trust networking, local GPU inference. It grew from a single Home Assistant box
-        into 99 ArgoCD applications, documented across twenty-one decision records that show the
+        into 101 ArgoCD applications, documented across twenty-two decision records that show the
         tradeoffs I accepted rather than solved.</p>
       </a>
       <a class="card" href="{{ '/projects/big-ads/' | relative_url }}">
@@ -106,7 +106,7 @@ description: A production-grade Kubernetes platform built at home — Talos, ful
         <span class="card-tag">Delivery</span>
         <h3>Git is the only way in</h3>
         <p>App-of-Apps ArgoCD bootstraps everything. Vault is the single source of truth for
-        secrets, synced at runtime by External Secrets. No <code>kubectl apply</code>.</p>
+        secrets, synced at runtime by External Secrets. No <code>kubectl apply</code> for anything Argo CD runs.</p>
       </div>
       <div class="card">
         <span class="card-tag">AI Platform</span>
@@ -198,6 +198,15 @@ description: A production-grade Kubernetes platform built at home — Talos, ful
         Vault, the databases, backups, the NAS, the network, the GPUs. Netdata was retired, but
         only after a week side by side proved Prometheus missed out-of-memory kills it had no
         rule for. And a third accessibility tool shipped, for weather.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Dec 2026</div>
+        <div class="tl-title">Reviewed, end to end</div>
+        <p>Ten reviews of the whole lab, one area at a time, and then the work of deciding which
+        advice to take. CI lost its shared runner and its stored Vault logins, Terraform started applying
+        itself where a mistake is harmless, and no app can reach the whole house any more. A
+        Vault, a database and a whole app came back from the offsite copy. And several tools
+        went, because something else already did their job.</p>
       </div>
     </div>
     <p class="section-sub" style="margin-top: 2rem;">

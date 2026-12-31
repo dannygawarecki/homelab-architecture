@@ -6,7 +6,7 @@ permalink: /projects/kubeslo-operator/
 ---
 
 <p class="pills-row">
-  <span class="status status-wip">Early · groundwork done, operator not yet written</span>
+  <span class="status status-wip">Early · groundwork done, operator scaffolded</span>
   <span class="pill">Go · kubebuilder</span>
   <span class="pill">Public on GitHub when phase 3 lands</span>
 </p>
@@ -66,7 +66,7 @@ Watching it happen in a real cluster turned up constraints a textbook operator w
 |---|---|---|
 | 0 | Metrics and SLOs on the platform | Done |
 | 1 | `flaky`, and breaking it with a commit | Done |
-| 2 | **Record every change.** kubebuilder scaffold, a `ChangeRecord` CRD, a level-triggered reconcile loop, the Argo CD source, envtest | Next |
+| 2 | **Record every change.** kubebuilder scaffold (done), a `ChangeRecord` CRD, a level-triggered reconcile loop, the Argo CD source, envtest | Next |
 | 3 | **Judge the change.** Query Prometheus for a baseline and an observation window, compute burn rate, record a verdict as status, Events, a metric, and Grafana annotations | Planned |
 | 4 | Write it up | Planned |
 | 5 | **Act on it.** A `ChangePolicy` that can annotate, alert, or revert | Sketched |
@@ -78,6 +78,6 @@ Two design choices are already fixed:
 
 ### Honest caveats
 
-**The operator repository is empty.** As of late October 2026 it holds a README. Everything above "Next" in the table is real and running; everything below it is design.
+**The operator is a scaffold.** The repository has held a kubebuilder v4 project since 24 October, and I haven't written the actual logic yet. November and December went to the platform instead. Everything above "Next" in the table is real and running; everything below it is design.
 
 **One test subject.** flaky is built to be judged. Real workloads here have far less traffic — some services see a dozen requests an hour — and a verdict needs a few hundred requests to mean anything. Those cases will come back **Inconclusive**, by design, rather than being judged on noise.

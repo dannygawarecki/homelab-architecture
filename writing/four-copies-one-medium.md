@@ -148,4 +148,6 @@ The drill is the only part of this that makes the previous three thousand words 
 
 ---
 
+> **Update, December 2026:** the log has five entries now. The Vault snapshot, an application from the Velero copy, and the largest database have all been restored from Backblaze ([results](../../architecture/decisions/012-layered-backup-strategy/#outcome)). A rebuild from nothing is the claim that's left.
+
 *The decision record this corrects — including the tradeoffs paragraph that was right the whole time: [ADR 012 — A Layered Backup Strategy](../../architecture/decisions/012-layered-backup-strategy/). The storage single point of failure it accepts: [ADR 005](../../architecture/decisions/005-synology-iscsi-storage/). The other thing I pay for so that it's outside the house: [ADR 015 — Tailscale](../../architecture/decisions/015-tailscale-remote-access/).*

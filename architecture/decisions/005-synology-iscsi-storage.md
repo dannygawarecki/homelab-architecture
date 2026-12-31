@@ -42,3 +42,5 @@ The **Synology CSI driver** provides one StorageClass — iSCSI-backed, `ext4`, 
 ## Outcome
 
 Every stateful workload on the platform runs on the same storage class with the same guarantees. Volume expansion has been used in anger. Node rebuilds — the whole point of the disposability story — don't move data, because data was never on the nodes.
+
+> **Update (Dec 2026):** I looked at this tradeoff again during a review of the whole lab, and kept it. A second storage box isn't something I want to buy. Moving Vault and Postgres onto the Proxmox hosts' own disks was the serious alternative, and I declined that too: more moving parts, to protect against hours of downtime I can live with. What I did instead was prove the way back. Dumps, a Vault snapshot and a whole application have now been restored from the offsite copy ([ADR 018](../018-offsite-backup/)).

@@ -127,9 +127,11 @@ The fix: a PriorityClass so platform pods can preempt app pods, two replicas eac
 
 ## The Control That Failed Open
 
-On 11 November Renovate automerged a minor Kyverno chart upgrade. The new version stopped executing the policy type all my rules were written in. The image-signature policy, set to Enforce, reported "policy is not enforced", and **unsigned images were admitted** — the exact thing [ADR 020](../architecture/decisions/020-signed-images-runtime-enforcement/) exists to stop. Nothing crashed and nothing went red: Kyverno was running, healthy, and not enforcing. It rolled back the same day, and Renovate now caps Kyverno below that version with automerge off, until the policies are migrated.
+On 11 November Renovate automerged a minor Kyverno chart upgrade. The new version stopped executing the policy type all my rules were written in. The image-signature policy, set to Enforce, reported "policy is not enforced", and **unsigned images were admitted** — the exact thing [ADR 020](../architecture/decisions/020-signed-images-runtime-enforcement/) exists to stop. Nothing crashed and nothing went red: Kyverno was running, healthy, and not enforcing. It rolled back the same day, and Renovate now caps Kyverno below that version with automerge off.
 
 **Lesson:** A security control can fail open on a routine upgrade. Automerge is fine for things that fail loudly. For anything that enforces, test that it still refuses after every upgrade, not just that it's running.
+
+**Postscript, Dec 2026: the test is a job now.** Every hour, something in the cluster tries to run an unsigned image, and I hear about it if that works. The signature rule moved to the policy type the new version does execute, and it now refuses when it can't check, instead of letting the image through.
 
 ---
 
@@ -164,3 +166,27 @@ After a power cut on 1 November, the cluster was Ready about 23 minutes before t
 An init container now waits for a working login, the driver's own, before the driver starts.
 
 **Lesson:** Restart order across the whole lab, not just inside the cluster, is part of the design. Anything that connects once at startup will eventually start first.
+
+---
+
+## This Site Was Wrong, and Nothing Alerted
+
+In December I checked every claim on this site against the running lab. Some were merely old, like a version number or a count. Others were false. One decision record said I unseal Vault by hand after every restart; it had been unsealing itself **since July**. Another said the image-signing check lets images through when it's down; it refuses them. The delivery page described the pipeline writing to the GitOps repo, a permission it had lost. And kubeslo's page called its repository empty when it had held a scaffold for two months.
+
+None of these were written carelessly. They were true on the day. Then the lab changed, in a different repository, and nothing connected the two. It's the same thing as configuration drift, and I have an hourly alarm for that when it's a Talos version.
+
+The code has the same problem in its comments. A network policy of mine was called "cluster and LAN only", which sounded strict, and gave 37 namespaces the run of the whole house.
+
+**Lesson:** Documentation is a claim about a running system, so check it against the system and not against memory. The claims worth checking first are the ones about security and recovery, because those are the ones somebody will act on.
+
+---
+
+## The Best Reviews End in "No"
+
+Ten reviews of the lab in December produced roughly two hundred suggestions, nearly all of them reasonable. I took a little over half, and the most useful thing I did was write down the rest: about eighty pieces of advice I'm **not** following, each with its reason. A second Alertmanager, because something outside the house already notices if the first one dies. Approval steps in the service desk, because there's one user. Blocking all traffic by default across the cluster, because rules per namespace get to the same place one app at a time.
+
+Several suggestions were right about the symptom and wrong about the fix. A review recommended retiring one of two vulnerability scanners as redundant. It was the only one that can see inside the hardened base images I'd just moved to.
+
+The other half was removing things. Uptime Kuma, Dozzle, pgAdmin, Polaris, Checkov and Dependency-Track all went. Each one worked. Most did a job something else was already doing, one produced reports nobody acted on, and one I simply hadn't opened in months.
+
+**Lesson:** A finding isn't a task. Decide each one, write down the no and its reason, and the next review doesn't have to argue it again.

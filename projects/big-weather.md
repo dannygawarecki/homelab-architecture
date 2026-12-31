@@ -7,7 +7,7 @@ permalink: /projects/big-weather/
 
 <p class="pills-row">
   <span class="status status-live">Deployed · November 2026</span>
-  <span class="pill">Version 0.1.18</span>
+  <span class="pill">Version 0.1.42</span>
   <span class="pill">Source available on request</span>
 </p>
 
@@ -19,9 +19,11 @@ So big-weather reads eight sources and does the comparison itself: the Weather S
 
 ## How it works
 
-It follows the big-ads model exactly. **A generator runs on a schedule, and the browser only displays files.** Every ten minutes a Kubernetes CronJob refreshes whatever is due (forecasts every 30 minutes, radar every 10, measured weather hourly), works out where the sources agree, draws the radar frames, and uploads a static site to Cloudflare R2. Nothing in the cluster serves visitors, and nothing listens for requests.
+It follows the big-ads model exactly. **A generator runs on a schedule, and the browser only displays files.** Every ten minutes a small loop in one pod refreshes whatever is due (forecasts every 30 minutes, radar every 10, measured weather hourly), works out where the sources agree, draws the radar frames, and uploads a static site to Cloudflare R2. Nothing in the cluster serves visitors, and nothing listens for requests.
 
 A source failing never fails the run. The page shows the sources it has, and the details list names the missing ones. If fewer than two sources cover a day, there's no agreement view at all, just the one source, labelled. After two hours without a good run, every page says in large type that the data is old.
+
+It began as a CronJob, a new pod every ten minutes. One pod that stays up turned out simpler: no container start 144 times a day, and no second run to collide with. The radar images also come from a second address first now, with the original as the fallback, after the original kept falling behind.
 
 ---
 
@@ -69,23 +71,23 @@ All three tools are used by the same person, so they now **look and work the sam
 ## Engineering summary
 
 <ul class="pills">
-  <li>Python 3.14</li><li>httpx</li><li>Pydantic</li><li>NumPy</li><li>Pillow</li><li>Vanilla JS</li>
-  <li>Kubernetes CronJob</li><li>Vault + External Secrets</li><li>Cloudflare R2</li><li>Gitea Actions</li>
+  <li>Python 3.15</li><li>httpx</li><li>Pydantic</li><li>NumPy</li><li>Pillow</li><li>Vanilla JS</li>
+  <li>Kubernetes</li><li>Vault + External Secrets</li><li>Cloudflare R2</li><li>Gitea Actions</li>
 </ul>
 
-- **Generator:** about 3,500 lines of Python, no web framework
-- **Viewer:** about 980 lines of JavaScript and 610 of CSS
-- **61 tests**, using made-up places and a fake internet; none needs the private locations
+- **Generator:** about 3,700 lines of Python, no web framework
+- **Viewer:** about 1,000 lines of JavaScript and 620 of CSS
+- **77 tests**, using made-up places and a fake internet; none needs the private locations
 - **No AI anywhere in it.** Agreement is arithmetic with thresholds in a settings file; read-aloud is the browser's own speech synthesis.
 - **Built in three days**, from spec to shared house style, 12–14 November 2026, on the same [GitOps pipeline](../../architecture/diagrams/#gitops-delivery-flow) as everything else.
 
 ### Honest caveats
 
-**It emptied its own site once.** A run started by hand overlapped the scheduled one. They swapped the build folder under each other, and the second upload deleted the files it hadn't seen, so most of the live site was gone for four minutes. A lock on the data volume now makes a second run skip. A sync that deletes is only as safe as the folder it's syncing from.
+**It emptied its own site once.** A run started by hand overlapped the scheduled one. They swapped the build folder under each other, and the second upload deleted the files it hadn't seen, so most of the live site was gone for four minutes. A lock on the data volume makes a second run skip, and since December there is only ever one copy running. A sync that deletes is only as safe as the folder it's syncing from.
 
 **The measured weather is mostly estimates.** "What really happened" comes from a radar-based estimate at the point, worded "about". Airport readings and official climate reports are designed but not built yet, and "who was right?" scoring of each source against the actuals is phase two.
 
-**It's two weeks old.** big-ads earned "in daily use" through months of fixes driven by real use. big-weather hasn't had those months.
+**It's seven weeks old.** big-ads earned "in daily use" through months of fixes driven by real use. big-weather hasn't had those months.
 
 ---
 

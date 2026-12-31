@@ -10,9 +10,9 @@ status: Accepted
 date_label: Sep 2026
 subsystem: Security · Secrets
 builds_on: ["003"]
-tldr: A time_rotating clock decides when each credential changes, and whatever runs Terraform is the engine. A nightly, unattended runner in its own repository rotates database passwords and Gitea service tokens with a scoped Vault AppRole; credentials that only root can mint rotate on the next human apply. Accepted costs are that the first apply of each credential is itself a rotation, a short window where a consumer holds a dead token, and a human tier that rotates only as often as I apply.
+tldr: A time_rotating clock decides when each credential changes, and whatever runs Terraform is the engine. A nightly, unattended runner in its own repository rotates database passwords and service tokens with an identity scoped to exactly those; credentials that only root can mint rotate on the next human apply. Accepted costs are that the first apply of each credential is itself a rotation, a short window where a consumer holds a dead token, and a human tier that rotates only as often as I apply.
 outcome_stats:
-  - num: "20"
+  - num: "24"
     label: Credentials on the nightly runner
   - num: "19"
     label: Clocks on the human-applied tier
@@ -66,3 +66,9 @@ The clock is the *decision*. The *engine* is whatever runs `terraform apply`, an
 Built over 4–6 September 2026, and extended to each new application as it arrived (Worth Keeping's database credential joined on 20 September). The nightly job has run since then, and on almost every night it's correctly a no-op: the plan is empty and it reports "No rotation due."
 
 Honest status: **every credential has been rotated at least once, by hand and watched, at adoption.** The first rotation the schedule performs entirely on its own is the 90-day database clock, due in early December 2026. Until that runs and the morning notification is followed by working applications, the unattended path is proven in every part except the one that matters most: doing it with nobody watching.
+
+> **Update (Dec 2026): it rotated with nobody watching.** On 4 December at 03:17 the runner replaced every database password, and a night later every Gitea service token. The next morning every application was healthy, and that night's dump of every database ran on its new password. The path that mattered most is proven.
+>
+> It surfaced one seam. The tokens CI publishes images with must also reach Gitea's own secret store, and that's still a step in the human-applied tier. It has an urgent alert of its own now, where it used to be a line in a summary.
+>
+> The runner changed since, too. It covers 24 credentials: 7 Postgres passwords and one for Redis, 11 Gitea tokens, 2 for Authentik and 3 for MinIO. **It no longer has a stored Vault login.** Gitea vouches for the job, Vault accepts that one workflow on `main` for 15 minutes, and the AppRole described above has been deleted ([ADR 022](../022-ephemeral-ci-and-identity/)). And it refuses to apply a plan that contains anything other than a rotation.

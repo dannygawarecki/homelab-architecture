@@ -9,7 +9,7 @@ layout: adr
 status: Accepted
 date_label: Mar 2026
 subsystem: AI · Operations
-tldr: Twelve in-cluster MCP servers give AI tooling structured access to platform APIs with credentials held server-side — at the cost that some servers can mutate, contained only by authentication scoping plus network policy.
+tldr: Twelve in-cluster MCP servers give AI tooling structured access to platform APIs with credentials held server-side. Some of them can change things, so since December 2026 a gateway decides which tools each caller may use and logs every call.
 ---
 
 ## Context
@@ -50,3 +50,9 @@ Troubleshooting sessions now start with the assistant querying the actual system
 > **Update (Nov 2026):** Eleven servers now, not twelve. The MinIO server was removed: its upstream image was archived, had no license and no source, and shipped a Go binary that Trivy flags critical, with no maintained replacement worth the risk. If a MinIO MCP becomes a real need, I'll build one. Nine of the eleven sit behind the Authentik login; ArgoCD and Paperless still check their own tokens.
 
 > **Update (Dec 2026):** Twelve again, with one for iTop, the service desk. Ten of the twelve sit behind the Authentik login.
+
+> **Update (Dec 2026, later): the honest gap is closed.** Since 22 December every MCP server sits behind a **tool gateway** ([agentgateway](https://agentgateway.dev/)). The waypoint proves who is calling; the gateway holds a list, per caller, of the tools that caller may use. Anything not on the list is hidden and refused, including a tool that appears in an upgrade, and every call is logged. The servers only accept connections through it, so this isn't the opt-in governance that sank [Policyclaw](../../../projects/policyclaw/): there's no way around it to remember not to take.
+>
+> **Hermes is back too**, which this record had put on the shelf. It's an agent runtime that looks into alerts: it reads the cluster, the logs and past incidents through these servers, and writes down a cause and what to check first. It can only read.
+>
+> Reading isn't the end state. I want agents that fix things, not only ones that tell me about them. The shape I've settled on is that **the agent suggests, and a small service with no model in it decides**: it holds a fixed list of actions, checks each request against the live cluster, and will ask me on my phone before it acts. Today that service runs in practice mode. It has one action, running a failed job again, and permission only to read, so it records what it *would* have offered and whether that would have worked. It earns the next step from that record.

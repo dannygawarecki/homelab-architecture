@@ -19,9 +19,10 @@ This repo is the **narrative and architecture layer**. Actual configs live in th
 | Repo | Purpose |
 |---|---|
 | home-lab-talos | Talos Linux machine configs and cluster bootstrap |
-| home-lab-terraform | Proxmox VMs, Vault, Authentik, Gitea, MinIO, Cloudflare, UptimeRobot |
+| home-lab-terraform | Proxmox VMs, Vault, Authentik, Gitea, MinIO, Cloudflare, UniFi, UptimeRobot |
 | home-lab-argocd | All Kubernetes workloads via GitOps |
 | home-lab-credentials | Nightly, scoped rotation of database passwords and service tokens |
+| home-lab-nas | The few things that run on the Synology itself, Plex mainly |
 
 *The infrastructure repos are hosted on my self-managed Gitea instance — the same one the cluster's CI runs on. Happy to walk through any of them.*
 
@@ -48,15 +49,15 @@ The high-level capabilities of the platform. The [site](https://lab.gawarecki.us
 
 | Area | Components |
 |---|---|
-| **GitOps & delivery** | Argo CD, Gitea, Gitea Runner, Renovate |
+| **GitOps & delivery** | Argo CD, Gitea, Gitea Runner, Renovate, Zot |
 | **Networking & segmentation** | Cilium, Istio Ambient, MetalLB, Cloudflare Tunnel |
 | **Data persistence** | CloudNativePG, Synology CSI, MinIO, Velero |
 | **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, seven exporters, VictoriaLogs, Hubble, Kiali, Ntfy, iTop, metrics-server, Goldilocks |
 | **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Grype, Gitleaks, kube-bench |
-| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, Open WebUI, Hermes |
+| **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, agentgateway, Open WebUI, Hermes |
 | **User apps** | Cortexa, Worth Keeping, big-ads, big-recipes, big-weather, Paperless, Karakeep, Outline, Homepage, Wallos |
 
-Beside the cluster, for recovery and on purpose: Tailscale, Proxmox Backup Server, transit-vault, an offsite copy on Backblaze B2, and UptimeRobot checking the public sites from outside. And the foundations it grew from: UniFi, the Synology NAS, and Home Assistant.
+Beside the cluster, for recovery and on purpose: Tailscale, Proxmox Backup Server, transit-vault, an offsite copy on Backblaze B2, and two checks from outside the house: UptimeRobot for the public sites, and Healthchecks.io for the alerting itself. And the foundations it grew from: UniFi, the Synology NAS, and Home Assistant.
 
 ---
 
@@ -72,6 +73,7 @@ The foundation was already there: UniFi networking and a Synology NAS gave me a 
 - **Migrated from k0s to Talos Linux** — declarative, immutable, no SSH, purpose-built for Kubernetes
 - **Further iteration on the platform layer** — Added observability, alerting and many security capabilities
 - **Day two: operating it, not just building it** — an offsite copy, credentials that rotate on a clock, signed images and kernel-level exec allow-lists, SLOs, and a fourth host
+- **Reviewed end to end** — ten reviews in December 2026, restore drills from the offsite copy, and CI rebuilt around throwaway pods and short-lived identities
 
 Along the way: a good amount of service selection (and reselection), many learning opportunities with basic IT services such as networking and storage, and a lot of learned intuition about when to trust AI tools and when to trust your gut.
 
@@ -81,11 +83,11 @@ Along the way: a good amount of service selection (and reselection), many learni
 
 This isn't a homelab running a few Docker containers. It's a platform, and the engineering decisions reflect that:
 
-- **Everything is GitOps.** No `kubectl apply` in production. Changes go through Git → ArgoCD.
+- **Everything is GitOps.** Changes go through Git → ArgoCD, as pull requests. The one exception is Argo CD itself: its own setup lives in the same repo, but I apply it by hand.
 - **Secrets are zero-trust.** Vault is the single source of truth. ESO syncs them into Kubernetes at runtime. Nothing is hardcoded.
 - **The service mesh runs in ambient mode.** Istio without sidecars — lower overhead, same mTLS guarantees. This is still relatively new and the operational experience is genuinely different from sidecar mode.
-- **Networking has teeth.** Cilium enforces egress policies per-namespace. Getting a new service to talk to the internet requires an intentional change to Git.
-- **The AI worker is first-class.** GPU passthrough through Proxmox → Talos → NVIDIA device plugin → Ollama is a non-trivial stack and it works.
+- **Networking has teeth.** Cilium enforces egress policies per-namespace. Getting a new service to talk to the internet, or to anything else in the house, requires an intentional change to Git.
+- **The AI worker is first-class.** GPU passthrough through Proxmox → Talos → NVIDIA device plugin → vLLM is a non-trivial stack and it works.
 
 ---
 

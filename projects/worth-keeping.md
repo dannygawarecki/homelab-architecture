@@ -7,7 +7,7 @@ permalink: /projects/worth-keeping/
 
 <p class="pills-row">
   <span class="status status-wip">Deployed in the lab · unfinished</span>
-  <span class="pill">v0.1.34</span>
+  <span class="pill">v0.1.61</span>
   <span class="pill">Source available on request</span>
 </p>
 

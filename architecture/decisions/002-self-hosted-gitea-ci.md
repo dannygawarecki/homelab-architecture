@@ -9,12 +9,12 @@ layout: adr
 status: Accepted
 date_label: Jul 2025
 subsystem: Delivery · CI
-tldr: Gitea, its built-in registry, and Gitea Actions runners all run inside the cluster they deploy, keeping the whole delivery loop in-platform — at the price of an accepted bootstrap circularity and privileged Docker-in-Docker CI.
+tldr: Gitea, its built-in registry, and Gitea Actions runners all run inside the cluster they deploy, keeping the whole delivery loop in-platform — at the price of an accepted bootstrap circularity and privileged Docker for image builds. How a job runs changed in December 2026 (ADR 022).
 outcome_stats:
-  - num: "9"
+  - num: "100+"
     label: CI-driven big-ads releases
-  - num: "2"
-    label: Parallel CI jobs
+  - num: "1"
+    label: Fresh pod per CI job
 ---
 
 ## Context
@@ -45,3 +45,5 @@ GitOps needs a Git host, CI needs runners, and images need a registry. The real 
 ## Outcome
 
 Nine CI-driven releases of big-ads shipped through this pipeline with no manual steps. Custom MCP server images build and publish here. The circular-dependency question — "what if the cluster hosting your Git dies?" — has a rehearsed answer, which is more than most setups with the same architecture can say.
+
+> **Update (Dec 2026):** Gitea is still the answer; how CI runs inside it isn't the same. The shared runner this record describes is gone. Every job now gets **a pod of its own**, thrown away afterwards, and jobs that need Vault sign in with a **short-lived identity** instead of a stored login. The pipeline also stopped patching the GitOps repo: builds can only publish packages, and Renovate opens the deploy pull request. The reasoning is in [ADR 022](../022-ephemeral-ci-and-identity/).

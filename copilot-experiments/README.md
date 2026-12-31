@@ -17,9 +17,9 @@ Since July, most changes to this platform are made by an **agentic assistant (Cl
 
 The GitOps repository shows the switch better than I can describe it. My commits that carry an AI co-author line, by month:
 
-| 2026 | Jan–Jun | Jul | Aug | Sep | Oct | Nov |
-|---|---|---|---|---|---|---|
-| Co-authored | **0** of 778 | 67 of 77 | 60 of 92 | 122 of 126 | 136 of 144 | 68 of 68 |
+| 2026 | Jan–Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|
+| Co-authored | **0** of 778 | 67 of 77 | 60 of 92 | 122 of 126 | 136 of 144 | 81 of 81 | 236 of 236 |
 
 The same is true of every commit of mine since September in [big-weather](../projects/big-weather/), [Cortexa](../projects/cortexa/) and [Worth Keeping](../projects/worth-keeping/). The exception is [kubeslo-operator](#flipping-the-script-where-ai-teaches-and-i-write), on purpose.
 
@@ -30,14 +30,23 @@ Claude Code does most of the building, but not all of the thinking. I use other 
 - **Codex, played against Claude.** When a decision needs deeper thought or a result needs validating, I give the same problem, or Claude's answer, to Codex and make the two disagree. Two models trained differently don't share the same blind spots, and where they part ways is usually where I need to look hardest. It's the same instinct as [building the verifier](#what-still-holds): don't let the thing that produced an answer be the only thing that checks it.
 - **Google Stitch for front-end design.** When the work is what a person sees, I use Stitch to refine the UX. [big-recipes](../projects/big-recipes/)' visual redesign began as Stitch mockups, and [big-weather](../projects/big-weather/)'s screens were reworked from a Stitch design pass a day after its first build; both were then amended by hand against the accessibility rules. A design tool is better at proposing a layout than a coding agent is, and a coding agent is better at holding it to the rules.
 - **Several agents at once, where the work splits cleanly.** Independent changes run in parallel, each in its own worktree on its own branch, and come back to me as separate pull requests. The rule that makes it safe is the same one I'd use with people: never two writers on the same files.
+- **Agents that can only look.** One reviews a change against what's actually running, another investigates a fault. Neither has a tool that can change anything, so the worst either can do is be wrong.
+
+### Ten reviews, and one session to argue with them
+
+In December I had the whole lab reviewed, one area at a time: monitoring, security, CI, Terraform, the apps, the service desk, automation, Home Assistant, and the lab as a whole. Each review ran in its own session, so none of them was defending work it had just done. Then a separate session took the findings one by one, checked them against the live cluster, and recommended doing them or not. I made the calls.
+
+That last part mattered most. A reviewer always finds something, and a model never gets tired of finding more. Several findings were wrong once they were checked, and about eighty that were right still weren't worth doing here. [The best reviews end in "no"](../lessons-learned/#the-best-reviews-end-in-no).
+
+What came up more than once turned into something reusable: written procedures for landing a change, sweeping alerts and patching the hosts, which the assistant follows instead of improvising, and a short file in every repository with the rules it can't work out by reading the code.
 
 Three things changed in how the work feels:
 
-- **My time moved from typing to deciding and reading.** In that one repository I've merged 475 pull requests since September. The work is in the review: is this the right change, is it the whole change, and will it work as intended.
+- **My time moved from typing to deciding and reading.** More than a thousand pull requests have been merged in that one repository since September. Many are routine version updates that merge themselves once the checks pass. For the rest the work is in the review: is this the right change, is it the whole change, and will it work as intended.
 - **The *why* now lands in the repo.** Commit bodies and Terraform comments in these repositories run to paragraphs, because the reasoning from the conversation goes into them at the moment it's decided. That's what made this site's [lessons](../lessons-learned/) and the newer ADRs possible to write accurately: the evidence was sitting in the history, explained.
-- **Access is the real design question.** An assistant that can act is only as safe as what it's allowed to touch. Cortexa can read the cluster but can't change it, and its largest act is a pull request I have to merge. The nightly [credential-rotation runner](../architecture/decisions/021-credential-rotation/) can't widen its own permissions. Argo CD deploys what's merged, and nothing else.
+- **Access is the real design question.** An assistant that can act is only as safe as what it's allowed to touch. Cortexa can read the cluster but can't change it, and its largest act is a pull request I have to merge. The nightly [credential-rotation runner](../architecture/decisions/021-credential-rotation/) can't widen its own permissions. Argo CD deploys what's merged, and nothing else. I do want agents that fix things and not only report them, within limits I set; [ADR 013](../architecture/decisions/013-mcp-ai-operations/) has how that's going.
 
-One quirk I didn't expect: **it remembers what I skipped.** More than once, it handed me a list of things to do, I came back with questions before I'd finished the list, and a few exchanges later the item I'd skipped resurfaced, with a pointed note that it was still open. It's not wrong, and those items absolutely it mattered. There is a lot in common with a gruff senior engineer who doesn't say "I told you so" but makes sure you know they noticed. I definitely was not expecting that!
+One quirk I didn't expect: **it remembers what I skipped.** More than once, it handed me a list of things to do, I came back with questions before I'd finished the list, and a few exchanges later the item I'd skipped resurfaced, with a pointed note that it was still open. It's not wrong, and those items absolutely did matter. There is a lot in common with a gruff senior engineer who doesn't say "I told you so" but makes sure you know they noticed. I definitely was not expecting that!
 
 ---
 

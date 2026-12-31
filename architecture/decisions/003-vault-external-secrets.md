@@ -4,12 +4,12 @@ eyebrow: Architecture Decision Record
 description: One source of truth for every secret, synced into Kubernetes at runtime — chosen after living with the alternative.
 permalink: /architecture/decisions/003-vault-external-secrets/
 card_title: "Vault + ESO as the only secrets path"
-card_blurb: "One source of truth, synced at runtime, with manual Shamir unsealing accepted as the cost of owning the root of trust."
+card_blurb: "One source of truth, synced at runtime, with the root of trust kept in the house: first by unsealing by hand, now by a second, smaller Vault."
 layout: adr
 status: Accepted
 date_label: Aug 2025
 subsystem: Secrets
-tldr: Vault is the single source of truth for every secret, synced into Kubernetes by External Secrets Operator with no static Vault credential in the cluster — at the cost of manual Shamir unsealing after every Vault restart.
+tldr: Vault is the single source of truth for every secret, synced into Kubernetes by External Secrets Operator with no static Vault credential in the cluster — at the cost of owning the unsealing too, by hand at first and since July 2026 through a second Vault outside the cluster.
 outcome_stats:
   - num: "47"
     label: ExternalSecret Resources
@@ -54,3 +54,5 @@ Access paths are per-consumer: humans authenticate to Vault via **OIDC through A
 Every secret a workload consumes arrives through the same pipeline: Vault → ESO → Kubernetes Secret, declared in Git as an ExternalSecret that contains no secret material. Rotations have been exercised for real — including a full cluster CA rotation, which is exactly the drill that proves the recovery paths work.
 
 > **Update (Sep 2026):** "Rotation is an edit, not a redeploy" was true, and nothing ever made the edit. Credentials now rotate on Terraform clocks, with a nightly runner for what a scoped key can mint and a human apply for what needs root: [ADR 021](../021-credential-rotation/).
+
+> **Correction (Dec 2026):** The first tradeoff above, *"manual unsealing and no auto-unseal"*, stopped being true in **July 2026**, and this page went on saying it for five months. The cluster's Vault now unseals itself through the transit engine of a second, very small Vault, in a container on a Proxmox host outside the cluster. The objection I'd written down still applies, one level up: that second Vault comes up sealed after a restart and needs me with key shares. What changed is how often. The cluster's Vault restarts with every upgrade and node rollout; the small one only when its own host does. The legacy AppRole mentioned above is gone as well, along with every other AppRole.

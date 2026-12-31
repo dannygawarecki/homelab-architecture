@@ -22,9 +22,9 @@ The rest are chapters of one story. I kept building AI tools to scratch specific
     <a class="card proj-card" href="big-ads/">
       <div class="proj-top"><span class="card-tag">Accessibility</span><span class="status status-live">Shipped · in daily use</span></div>
       <h3>big-ads</h3>
-      <p>A grocery flyer viewer for a user with severe visual impairment. Four retailer sites scraped on a schedule in the cluster, published as a static site to Cloudflare R2 — so nothing public reaches the lab.</p>
+      <p>A grocery flyer viewer for a user with severe visual impairment. Four stores' flyers collected in the cluster, published as a static site to Cloudflare R2 — so nothing public reaches the lab.</p>
       <div class="proj-facts">
-        <span><b>4</b>retailer sites</span><span><b>100+</b>CI-driven releases</span><span><b>60px</b>min button height</span>
+        <span><b>4</b>stores</span><span><b>150+</b>CI-driven releases</span><span><b>60px</b>min button height</span>
       </div>
       <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>The scrapers aren't tested against the live sites — the safety net is per-store isolation, capture validation, and a staleness alert.</div>
     </a>
@@ -38,13 +38,13 @@ The rest are chapters of one story. I kept building AI tools to scratch specific
       <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>Public requests still come through the tunnel into the lab, and it hasn't earned "in weekly use" yet.</div>
     </a>
     <a class="card proj-card" href="big-weather/">
-      <div class="proj-top"><span class="card-tag">Accessibility</span><span class="status status-live">Deployed · new</span></div>
+      <div class="proj-top"><span class="card-tag">Accessibility</span><span class="status status-live">Deployed · November 2026</span></div>
       <h3>big-weather</h3>
       <p>Eight weather sources compared and stated plainly: "Rain likely", "Sources differ", a named disagreement when it matters. Built like big-ads and served publicly as static files on R2.</p>
       <div class="proj-facts">
         <span><b>8</b>sources compared</span><span><b>0</b>servers listening</span><span><b>~4 mi</b>most precise it publishes</span>
       </div>
-      <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>Two weeks old, and the measured weather is still mostly radar estimates.</div>
+      <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>Seven weeks old, and the measured weather is still mostly radar estimates.</div>
     </a>
   </div>
 </div>
@@ -62,7 +62,7 @@ The rest are chapters of one story. I kept building AI tools to scratch specific
       <div class="proj-facts">
         <span><b>2</b>phases done of 5</span><span><b>2</b>SLOs on the test subject</span><span><b>~930</b>lines of Go in flaky</span>
       </div>
-      <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>The operator repository holds a README. The groundwork is real; the controller isn't written yet.</div>
+      <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>The operator repository holds a scaffold. The groundwork is real; the controller isn't written yet.</div>
     </a>
   </div>
 </div>
@@ -103,8 +103,8 @@ The rest are chapters of one story. I kept building AI tools to scratch specific
       <div class="proj-flaw"><span class="proj-flaw-label">Honest caveat</span>Single user and built around this lab's hosts, and on long conversations it doesn't beat the bare model yet.</div>
     </div>
     <dl class="proj-spec">
-      <dt>Code</dt><dd>~16,800 lines · 80 files</dd>
-      <dt>Tests</dt><dd>431, plus a 33-scenario harness</dd>
+      <dt>Code</dt><dd>~17,000 lines · 82 files</dd>
+      <dt>Tests</dt><dd>445, plus a 33-scenario harness</dd>
       <dt>Decisions</dt><dd>34 ADRs</dd>
       <dt>First word</dt><dd>1.4–2.3 s</dd>
       <dt>Runs on</dt><dd>vLLM · pgvector · MCP</dd>
@@ -135,7 +135,7 @@ Four efforts, one question. Each solved a piece of "a collaborator you can trust
 <div class="axioms" markdown="1">
 
 - **Knowledge — [Context Engine](context-engine/).** An assistant is only as good as what it can actually see. Local-first retrieval answers from *current* documents instead of a model's stale recollection. Its retrieval core is now Cortexa's knowledge layer.
-- **Agency — [the platform's MCP layer](../architecture/decisions/013-mcp-ai-operations/).** Eleven scoped, credential-contained servers give an assistant structured access to the real systems. These are Cortexa's hands — and unlike the other two, they stay live as platform infrastructure regardless.
+- **Agency — [the platform's MCP layer](../architecture/decisions/013-mcp-ai-operations/).** Twelve scoped, credential-contained servers give an assistant structured access to the real systems, through a gateway that decides which tools each caller may use. These are Cortexa's hands — and unlike the other two, they stay live as platform infrastructure regardless.
 - **Governance — [Policyclaw](policyclaw/).** Agency without a leash is a liability. Policyclaw made every mutating action pass a human confirmation gate. The tell that convinced me these were one project: Cortexa kept arriving at *the same idea* — approval enforced by code, not model goodwill — and its tool policy is now a direct port of Policyclaw's rules.
 - **The mind — [Cortexa](cortexa/).** The frame that holds all three: something that knows, can act, and is governed — and whose value is *measured* rather than asserted.
 

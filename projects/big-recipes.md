@@ -7,7 +7,7 @@ permalink: /projects/big-recipes/
 
 <p class="pills-row">
   <span class="status status-live">Deployed in production</span>
-  <span class="pill">Extension 3.0 · service 0.1.182</span>
+  <span class="pill">Extension 3.0 · service 0.1.333</span>
   <span class="pill">Source available on request</span>
 </p>
 
@@ -92,7 +92,7 @@ The visual redesign started from Google Stitch mockups and was then amended by h
 
 ## Deployment, and who is allowed to ask
 
-Delivery is the platform's [GitOps pipeline](../../architecture/diagrams/#gitops-delivery-flow), through its shared CI workflows: tests, secret scan, image build, scan and signature, registry push, manifest patch, ArgoCD reconcile. The cluster refuses an unsigned image ([ADR 020](../../architecture/decisions/020-signed-images-runtime-enforcement/)). Pull requests are built and scanned before they can merge. The extension itself is distributed as an **unlisted Chrome Web Store** listing, which Edge installs from too.
+Delivery is the platform's [GitOps pipeline](../../architecture/diagrams/#gitops-delivery-flow), through its shared CI workflows: tests, secret scan, image build, scan and signature, registry push, a pull request that changes the version, ArgoCD reconcile. The cluster refuses an unsigned image ([ADR 020](../../architecture/decisions/020-signed-images-runtime-enforcement/)). Pull requests are built, scanned and run the extension's own tests before they can merge. The extension itself is distributed as an **unlisted Chrome Web Store** listing, which Edge installs from too.
 
 The service is a small **Go** program; the extractor is a separate Python container that only the service may call. Both run as non-root on read-only filesystems with every capability dropped, under the namespace's `restricted` Pod Security level — possible now that there's no Chromium to accommodate — and behind Istio deny-all.
 
