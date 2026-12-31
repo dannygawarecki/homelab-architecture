@@ -187,6 +187,6 @@ Ten reviews of the lab in December produced roughly two hundred suggestions, nea
 
 Several suggestions were right about the symptom and wrong about the fix. A review recommended retiring one of two vulnerability scanners as redundant. It was the only one that can see inside the hardened base images I'd just moved to.
 
-The other half was removing things. Uptime Kuma, Dozzle, pgAdmin, Polaris, Checkov and Dependency-Track all went. Each one worked. Most did a job something else was already doing, one produced reports nobody acted on, and one I simply hadn't opened in months.
+The other half was removing things. Uptime Kuma, Dozzle, pgAdmin, Polaris, Checkov and Dependency-Track all went. Each one worked. Most did a job something else was already doing, one produced reports nobody acted on, and one I simply hadn't opened in months. [What I moved away from](../moved-away-from/) has the longer list.
 
 **Lesson:** A finding isn't a task. Decide each one, write down the no and its reason, and the next review doesn't have to argue it again.
