@@ -38,7 +38,7 @@ In December I had the whole lab reviewed, one area at a time: monitoring, securi
 
 That last part mattered most. A reviewer always finds something, and a model never gets tired of finding more. Several findings were wrong once they were checked, and about eighty that were right still weren't worth doing here. [The best reviews end in "no"](../lessons-learned/#the-best-reviews-end-in-no).
 
-What came up more than once turned into something reusable: written procedures for landing a change, sweeping alerts and patching the hosts, which the assistant follows instead of improvising, and a short file in every repository with the rules it can't work out by reading the code.
+What came up more than once turned into something reusable: written procedures for landing a change, sweeping alerts and patching the hosts, which the agent follows instead of improvising, and a short file in every repository with the rules it can't work out by reading the code.
 
 Three things changed in how the work feels:
 

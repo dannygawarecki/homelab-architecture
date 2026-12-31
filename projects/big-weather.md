@@ -23,7 +23,7 @@ It follows the big-ads model exactly. **A generator runs on a schedule, and the 
 
 A source failing never fails the run. The page shows the sources it has, and the details list names the missing ones. If fewer than two sources cover a day, there's no agreement view at all, just the one source, labelled. After two hours without a good run, every page says in large type that the data is old.
 
-It began as a CronJob, a new pod every ten minutes. One pod that stays up turned out simpler: no container start 144 times a day, and no second run to collide with. The radar images also come from a second address first now, with the original as the fallback, after the original kept falling behind.
+It began as a CronJob, a new pod every ten minutes. One pod that stays up turned out simpler: no container start 144 times a day, and no second run to collide with. The radar images also come from a second address first now, with the original as the fallback, after the original started falling behind.
 
 ---
 

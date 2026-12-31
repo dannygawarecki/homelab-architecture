@@ -9,7 +9,7 @@ The [decision records](../architecture/decisions/) explain what I chose. This pa
 
 I don't think of them as mistakes. Trying things is what a home lab is for, and it's cheap when adding an app is one commit and removing it is another. My rule is that software earns its place by being useful. If I'm not using it *yet*, there has to be an actual plan to. The rule is simple, and I've been slow to apply it more than once.
 
-Two things to know before reading. **"Wrong for this lab" isn't "bad software"**: nearly everything below did what it says it does. And the dates come from Git, which is good at *when* and, in the early months, terrible at *why*. The commit that removed two observability platforms says, in full, "archive apps".
+One thing to know before reading. **"Wrong for this lab" isn't "bad software"**: everything below did what it said it would.
 
 ---
 
@@ -19,7 +19,7 @@ These could do far more than I was asking.
 
 - **[SigNoz](https://signoz.io/) and [Pixie](https://px.dev/)** · *Nov 2025 – Jan 2026.* I wanted observability, so I installed all of it: traces, metrics and logs in one, on ClickHouse, with Pixie beside it. It was one of the heaviest things on the platform, and at 11pm my questions were much smaller: is it up, what's eating the memory, why can't these two pods talk. [ADR 016](../architecture/decisions/016-observability-approach/) has the full argument.
 - **NVIDIA GPU Operator** · *three days in Dec 2025.* It manages the drivers, container runtime and device plugin on every GPU node. Talos already had what I needed for the first two, so all that was left was the device plugin, and I run that on its own. It didn't fight with anything. It was just overkill.
-- **[Novu](https://novu.co/)** · *one day in Apr 2026.* A complete notification platform, with its own database. I got it running, but I didn't love it, and what I needed was a message on my phone. ntfy fit my setup better, replaced it the next day, and still carries every alert.
+- **[Novu](https://novu.co/)** · *one day in Apr 2026.* A complete notification platform, with its own database. I got it running, but I didn't love it. What I needed was a message on my phone. ntfy fit my setup better, so it replaced Novu the next day, and ntfy still carries every alert to this day.
 
 ---
 
@@ -44,8 +44,8 @@ The most common reason, and the one I'm slowest to act on, because nothing is br
 
 ## I stopped opening it, or never started
 
-- **pgAdmin** · *Dec 2025 – Dec 2026.* I used it to look into databases by hand. Once an assistant could answer the same questions, I stopped opening it.
-- **n8n and Activepieces** · *Dec 2025 – Dec 2026, between them.* Two workflow automation tools, and I never really used either. They sounded handy. I even brought n8n back once after setting it aside, and still didn't build anything on it. Maybe in the future, when I have something to automate first.
+- **pgAdmin** · *Dec 2025 – Dec 2026.* I used it to look into databases by hand. Once an agent could answer the same questions, I stopped opening it.
+- **n8n and Activepieces** · *Dec 2025 – Dec 2026, between them.* Two workflow automation tools, and I never really used either. They sounded handy. I even brought n8n back once after setting it aside, and still didn't build anything on it. Maybe in the future, when I have a real need to automate.
 - **OmniTools** · *Nov 2025 – Jul 2026.* A box of small utilities that sat unused.
 - **SearXNG** · *May – Dec 2026.* A private search engine for [Cortexa](../projects/cortexa/) and, for a while, the heart of the first [big-recipes](../projects/big-recipes/). big-recipes stopped searching, and Cortexa barely did. Several of the engines behind it were refusing its requests by the end. Cortexa uses a search API now, which means those queries leave the house. That's a real loss, and I took it.
 

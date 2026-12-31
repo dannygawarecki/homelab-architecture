@@ -50,7 +50,7 @@ What unblocked it was a release. Gitea 29 added short-lived identity tokens for 
 | Credentials | What [ADR 021](../021-credential-rotation/) rotates | Nightly, unattended |
 | Everything else | Vault, identity, Gitea, storage, Proxmox | By hand |
 
-**Pull requests are checked as what they'd become.** The manifests a change touches are rendered, validated, and scanned by Trivy, which fails the check only for serious problems the change *adds*. That replaced two tools, Polaris and Checkov, whose long reports nobody acted on.
+**Pull requests are checked as what they'd become.** The manifests a change touches are rendered, validated, and scanned by Trivy, which fails the check only for serious problems the change *adds*. That replaced two tools, Polaris and Checkov, whose long reports were largely ignored.
 
 ## Reasoning
 

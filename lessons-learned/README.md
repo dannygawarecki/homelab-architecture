@@ -131,7 +131,7 @@ On 11 November Renovate automerged a minor Kyverno chart upgrade. The new versio
 
 **Lesson:** A security control can fail open on a routine upgrade. Automerge is fine for things that fail loudly. For anything that enforces, test that it still refuses after every upgrade, not just that it's running.
 
-**Postscript, Dec 2026: the test is a job now.** Every hour, something in the cluster tries to run an unsigned image, and I hear about it if that works. The signature rule moved to the policy type the new version does execute, and it now refuses when it can't check, instead of letting the image through.
+**Postscript, Dec 2026: the test is a job now.** Every hour, a job in the cluster tries to run an unsigned image, and I hear about it if that works. The signature rule moved to the policy type the new version does execute, and it now refuses when it can't check, instead of letting the image through.
 
 ---
 
@@ -185,7 +185,7 @@ The code has the same problem in its comments. A network policy of mine was call
 
 Ten reviews of the lab in December produced roughly two hundred suggestions, nearly all of them reasonable. I took a little over half, and the most useful thing I did was write down the rest: about eighty pieces of advice I'm **not** following, each with its reason. A second Alertmanager, because something outside the house already notices if the first one dies. Approval steps in the service desk, because there's one user. Blocking all traffic by default across the cluster, because rules per namespace get to the same place one app at a time.
 
-Several suggestions were right about the symptom and wrong about the fix. A review recommended retiring one of two vulnerability scanners as redundant. It was the only one that can see inside the hardened base images I'd just moved to.
+Several suggestions were right about the symptom and wrong about the fix. A review recommended retiring one of two vulnerability scanners as redundant. One of them was the only one that could see inside the hardened base images I'd just moved to.
 
 The other half was removing things. Uptime Kuma, Dozzle, pgAdmin, Polaris, Checkov and Dependency-Track all went. Each one worked. Most did a job something else was already doing, one produced reports nobody acted on, and one I simply hadn't opened in months. [What I moved away from](../moved-away-from/) has the longer list.
 
