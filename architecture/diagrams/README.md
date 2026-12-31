@@ -62,7 +62,7 @@ What runs on the platform, in seven areas. This one isn't a drawing because it i
 | **Networking & segmentation** | Cilium, Istio Ambient, MetalLB, Cloudflare Tunnel |
 | **Data persistence** | CloudNativePG, Synology CSI, MinIO, Velero |
 | **Observability** | Prometheus, Alertmanager, Pyrra, Grafana, seven exporters, VictoriaLogs, Hubble, Kiali, Ntfy, iTop, metrics-server, Goldilocks |
-| **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Dependency-Track, Gitleaks, Checkov, kube-bench, Polaris |
+| **Security & compliance** | Authentik (and its outpost), Vault, External Secrets, Kyverno, Tetragon, cert-manager, Falco, Trivy, Grype, Gitleaks, kube-bench |
 | **Local AI platform** | vLLM, Ollama, NVIDIA device plugin, 12 MCP servers, Open WebUI, Hermes |
 | **User apps** | Cortexa, Worth Keeping, big-ads, big-recipes, big-weather, Paperless, Karakeep, Outline, Homepage, Wallos |
 

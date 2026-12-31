@@ -60,11 +60,9 @@ areas:
       - { name: cert-manager }
       - { name: Falco }
       - { name: Trivy }
-      - { name: Dependency-Track }
+      - { name: Grype }
       - { name: Gitleaks }
-      - { name: Checkov }
       - { name: kube-bench }
-      - { name: Polaris }
 
   - name: Local AI platform
     blurb: No prompt leaves the network.

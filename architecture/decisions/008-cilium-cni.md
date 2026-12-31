@@ -30,7 +30,7 @@ Bootstrap ordering matters: Cilium is installed once, immediately after Talos bo
 
 ## Reasoning
 
-- **Policy is the point.** Egress control is organized as **lanes**: Lane A (`egress-cluster-and-lan-only`) applies to 18 namespaces and permits traffic only within the cluster and the LAN — no public internet, full stop. Lane B grants specific namespaces FQDN allowlists through Cilium's DNS proxy (the Checkov scanner may reach the Terraform registry and GitHub; the metrics agent may reach its cloud endpoint; nothing else).
+- **Policy is the point.** Egress control is organized as **lanes**: Lane A (`egress-cluster-and-lan-only`) applies to 18 namespaces and permits traffic only within the cluster and the LAN — no public internet, full stop. Lane B grants specific namespaces FQDN allowlists through Cilium's DNS proxy (the certificate manager may reach Let's Encrypt and Cloudflare, for example, and nothing else).
 - **A new workload gets internet access by a Git change, not by default.** That's the enforcement behind the site's "networking has teeth" claim.
 - **kube-proxy replacement** removes an entire component and its iptables churn; service routing is eBPF.
 - **Hubble** answers "what is actually talking to what" with flow data, which repaid itself during every mesh and MTU debugging session.
